@@ -7,7 +7,7 @@ const hoy=()=>iso(new Date()),mas=(n,s=hoy())=>{const d=D(s);d.setDate(d.getDate
 const DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const May=s=>s.charAt(0).toUpperCase()+s.slice(1),sin=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const mem={get(k,d){try{const v=localStorage.getItem('timbre.'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('timbre.'+k,JSON.stringify(v))}catch{}}};
-const ANTES=[[0,'A la hora'],[10,'10 minutos antes'],[30,'30 minutos antes'],[60,'1 hora antes'],[1440,'1 día antes']],REP={diario:'Cada día',semanal:'Cada semana',mensual:'Cada mes',anual:'Cada año'},FREQ={diario:'DAILY',semanal:'WEEKLY',mensual:'MONTHLY',anual:'YEARLY'},EST=[['todo','Por hacer'],['doing','En curso'],['done','Hechas']];
+const ANTES=[[-1,'No avisar'],[0,'A la hora'],[10,'10 minutos antes'],[30,'30 minutos antes'],[60,'1 hora antes'],[1440,'1 día antes']],REP={diario:'Cada día',semanal:'Cada semana',mensual:'Cada mes',anual:'Cada año'},FREQ={diario:'DAILY',semanal:'WEEKLY',mensual:'MONTHLY',anual:'YEARLY'},EST=[['todo','Por hacer'],['doing','En curso'],['done','Hechas']];
 const CAL='Google Calendar';
 const aj=Object.assign({ia:true,siempre:false,sonido:true,antes:10,fondo:''},mem.get('ajustes',{}));
 let gesto=null,tab='hoy',dia='',proy='',abierta='',col=null,sample=null,mcp=null,dl=null,dic=null,fotos=[],maxF=6,rango='',ls=null,ctl=null,nuevas=new Set(),estado='cargando';
@@ -16,7 +16,7 @@ const org=Object.assign({proyectos:[],etiquetas:{},personas:[]},mem.get('org',{}
 const fOk=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(D(s))===s?s:'',hOk=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s)?s:'';
 const norm=t=>({titulo:String(t.titulo||'Sin título').slice(0,300),notas:String(t.notas||'').slice(0,8000),fecha:fOk(t.fecha),hora:fOk(t.fecha)?hOk(t.hora):'',repetir:REP[t.repetir]?t.repetir:'',proyecto:String(t.proyecto||'').slice(0,60),etiquetas:(Array.isArray(t.etiquetas)?t.etiquetas:[]).map(e=>String(e).replace(/^#/,'').trim().toLowerCase()).filter(Boolean).slice(0,8),pasos:(Array.isArray(t.pasos)?t.pasos:[]).slice(0,60).map(p=>typeof p==='object'&&p?{texto:String(p.texto||''),hecho:!!p.hecho}:{texto:String(p),hecho:false}).filter(p=>p.texto),importante:!!t.importante,estado:['doing','done'].includes(t.estado)?t.estado:'todo',creada:+t.creada||Date.now(),terminada:+t.terminada||0,antes:Number.isFinite(+t.antes)&&t.antes!==null&&t.antes!==undefined?+t.antes:aj.antes,evento:String(t.evento||''),fotos:(Array.isArray(t.fotos)?t.fotos:[]).map(String).slice(0,20),persona:String(t.persona||'')});
 const T=new Map(Object.entries(mem.get('tareas',{})).map(([k,v])=>[k,norm(v)])),pend=new Map(Object.entries(mem.get('pend',{}))),vuelo=new Set();
-const local=()=>{mem.set('tareas',Object.fromEntries(T));mem.set('pend',Object.fromEntries(pend))};
+const local=()=>{mem.set('tareas',Object.fromEntries(T));mem.set('pend',Object.fromEntries(pend));espejo()};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function pon(id,t){if(t)T.set(id,t);else T.delete(id);pend.set(id,t||null);local();pinta(1);manda(id)}
 async function manda(id){if(!col){pend.delete(id);local();return}
@@ -93,9 +93,11 @@ $('#cap').onsubmit=async e=>{e.preventDefault();
  ids.forEach(([id,t])=>{pon(id,t);anota('Creaste: '+t.titulo,id)});toca();setTimeout(()=>nuevas.clear(),2000);
  const con=ids.filter(([,t])=>t.hora),u=L[0],b=[['Deshacer',()=>ids.forEach(([id])=>{quitaEv(T.get(id));pon(id,null)})]];
  if(con.length&&mcp&&aj.siempre)for(const[id]of con)await avisa(id,true);
+ else if(con.length&&av.on);
+ else if(con.length&&av.puede)b.push(['Avisarme',activaN]);
  else if(con.length&&dl)b.push([con.length>1?'Avisarme de '+con.length:'Avisarme',()=>ics(con.map(([id])=>[id,T.get(id)]))]);
  else if(con.length&&mcp)b.push([con.length>1?'Avisarme de '+con.length:'Avisarme',async()=>{for(const[id]of con)await avisa(id)}]);
- aviso((nota?nota+' ':'')+(L.length>1?L.length+' tareas creadas.':'Guardada'+(u.fecha?' para '+cuando(u).toLowerCase():'')+'.')+(nota&&txt?' Revisa la fecha.':''),b);if(sinT)abre(ids[0][0])};
+ aviso((nota?nota+' ':'')+(L.length>1?L.length+' tareas creadas.':'Guardada'+(u.fecha?' para '+cuando(u).toLowerCase():'')+'.')+(nota&&txt?' Revisa la fecha.':'')+(av.on&&L.length===1&&u.hora&&u.antes>=0?' Te avisaré '+ANTES.find(a=>a[0]===u.antes)?.[1].toLowerCase()+'.':''),b);if(sinT)abre(ids[0][0])};
 const fin=()=>{ctl=null;$('#cap').classList.remove('lee');$('#go').textContent='Crear'};
 const crece=()=>{const t=$('#txt');t.style.height='auto';t.style.height=Math.max(74,t.scrollHeight)+'px'};
 $('#txt').oninput=()=>{crece();mem.set('borrador',$('#txt').value)};
@@ -123,7 +125,7 @@ async function avisa(id,callado){const t=T.get(id);if(!t?.fecha||!t.hora||!mcp)r
 async function quitaEv(t){if(!t?.evento||t.evento==='?'||!mcp)return;try{await mcp.callTool(CAL,'delete_event',{eventId:t.evento})}catch(e){aviso('El aviso sigue en tu calendario. '+errCal(e))}}
 const futuro=t=>t.fecha&&t.hora&&D(t.fecha,t.hora)>new Date();
 async function ics(l){const k=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n'),z=s=>s.replace(/[-:]/g,'');
- const s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Timbre de tareas//ES',...l.filter(([,t])=>t?.fecha&&t.hora).flatMap(([id,t])=>['BEGIN:VEVENT','UID:'+id+'@timbre','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+z(t.fecha)+'T'+z(t.hora)+'00','DURATION:PT15M','SUMMARY:'+k(t.titulo),...(t.notas?['DESCRIPTION:'+k(t.notas)]:[]),...(t.repetir?['RRULE:FREQ='+FREQ[t.repetir]]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+k(t.titulo),'TRIGGER:-PT'+t.antes+'M','END:VALARM','END:VEVENT']),'END:VCALENDAR'].join('\r\n')+'\r\n';
+ const s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Timbre de tareas//ES',...l.filter(([,t])=>t?.fecha&&t.hora).flatMap(([id,t])=>['BEGIN:VEVENT','UID:'+id+'@timbre','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+z(t.fecha)+'T'+z(t.hora)+'00','DURATION:PT15M','SUMMARY:'+k(t.titulo),...(t.notas?['DESCRIPTION:'+k(t.notas)]:[]),...(t.repetir?['RRULE:FREQ='+FREQ[t.repetir]]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+k(t.titulo),'TRIGGER:-PT'+Math.max(0,t.antes)+'M','END:VALARM','END:VEVENT']),'END:VCALENDAR'].join('\r\n')+'\r\n';
  baja((sin(l[0][1].titulo).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'tarea')+'.ics',s)}
 async function baja(filename,data){try{await dl.save({filename,data})}catch(e){if(e?.code!=='declined')aviso('No se pudo guardar el archivo aquí.')}}
 
@@ -151,7 +153,7 @@ const EJ=['Llamar al dentista mañana a las 5 pm','Pagar la luz el día 5 de cad
 const V={
  hoy(){const a=[...T].sort(orden),v=a.filter(([,t])=>t.estado!=='done'),H=hoy(),at=v.filter(([,t])=>tarde(t)),ho=v.filter(([,t])=>t.fecha===H&&!tarde(t)),sf=v.filter(([,t])=>!t.fecha),he=a.filter(([,t])=>t.estado==='done'&&t.terminada&&iso(new Date(t.terminada))===H),n=at.length+ho.length;
   $('#tit').textContent=n?n+' para hoy':'Nada para hoy';
-  return(T.size?'':estado==='cargando'?'<div class="vac"><p>Abriendo tus tareas…</p></div>':`<div class="vac"><h2>Toca un ejemplo para probar</h2><div class="ejs">${EJ.map(e=>`<button class="ej" data-a="ej">${e}</button>`).join('')}</div></div>`)+sec('Atrasadas',at,'atr')+sec('Hoy',ho,'',1)+sec('Sin fecha',sf)+(T.size&&!n&&!sf.length?'<div class="vac"><p>Estás al día. Lo que sigue está en Próximas.</p></div>':'')+(T.size&&!mem.get('desliza',0)&&n+sf.length?'<p id="pista">Desliza una tarea: a la derecha queda hecha, a la izquierda pasa a mañana.</p>':'')+(he.length?`<details ${$('#v details')?.open?'open':''}><summary>Terminadas hoy: ${he.length}</summary>${lista(he)}</details>`:'')},
+  return banda()+(T.size?'':estado==='cargando'?'<div class="vac"><p>Abriendo tus tareas…</p></div>':`<div class="vac"><h2>Toca un ejemplo para probar</h2><div class="ejs">${EJ.map(e=>`<button class="ej" data-a="ej">${e}</button>`).join('')}</div></div>`)+sec('Atrasadas',at,'atr')+sec('Hoy',ho,'',1)+sec('Sin fecha',sf)+(T.size&&!n&&!sf.length?'<div class="vac"><p>Estás al día. Lo que sigue está en Próximas.</p></div>':'')+(T.size&&!mem.get('desliza',0)&&n+sf.length?'<p id="pista">Desliza una tarea: a la derecha queda hecha, a la izquierda pasa a mañana.</p>':'')+(he.length?`<details ${$('#v details')?.open?'open':''}><summary>Terminadas hoy: ${he.length}</summary>${lista(he)}</details>`:'')},
  prox(){$('#tit').textContent='Próximas';const a=[...T].sort(orden).filter(([,t])=>t.estado!=='done'&&t.fecha>=hoy()),v=a.filter(([,t])=>t.fecha>hoy()),dom=mas((7-new Date().getDay())%7),R=[['','Todas',v],['man','Mañana',v.filter(([,t])=>t.fecha===mas(1))],['sem','Esta semana',a.filter(([,t])=>t.fecha<=dom)],['des','Más adelante',v.filter(([,t])=>t.fecha>dom)]],g={};
   (dia?v.filter(([,t])=>t.fecha===dia):R.find(r=>r[0]===rango)[2]).forEach(e=>(g[e[1].fecha]=g[e[1].fecha]||[]).push(e));
   return`<div class="chips">${R.map(([k,n,l])=>`<button class="chip" data-a="rg" data-k="${k}" aria-pressed="${!dia&&rango===k}">${n}${l.length?' '+l.length:''}</button>`).join('')}</div><div class="dias">${Array.from({length:14},(_,i)=>{const s=mas(i+1),n=v.filter(([,t])=>t.fecha===s).length,d=D(s);return`<button data-a="dia" data-d="${s}" aria-pressed="${dia===s}" aria-label="${DS[d.getDay()]} ${d.getDate()}, ${n} tareas"><small>${DS[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><i>${n||''}</i></button>`}).join('')}</div>`+(Object.entries(g).map(([f,l])=>{const n=fDia(f),d=D(f);return sec(n+(/^\d/.test(n)?'':` <span style="margin-right:auto">${d.getDate()} de ${MS[d.getMonth()]}</span>`),l,'',1)}).join('')||`<div class="vac"><p>${dia?'Ese día está libre.':'No hay nada programado aquí.'}</p></div>`)},
@@ -178,7 +180,7 @@ $$('nav [data-t]').forEach(b=>b.onclick=()=>{dia='';rango='';ls=null;$('#q').val
 function abre(id){if(!T.has(id))return;abierta=id;llena();if(!$('#ficha').open)$('#ficha').showModal();$('#ficha .dc').scrollTop=0}
 $('#q').oninput=pinta;
 $('#v').onclick=e=>{if(frena){frena=false;return}const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]')?.dataset.id,a=b.dataset.a;despierta();
- if(a==='ok')estadoA(id,T.get(id)?.estado==='done'?'todo':'done');else if(a==='ver')abre(id);else if(a==='fo')mira(id);else if(a==='rg'){rango=b.dataset.k;dia='';pinta(1)}else if(a==='ls'){ls={k:b.dataset.k,v:b.dataset.v};scrollTo(0,0);pinta(1)}else if(a==='at'){ls=null;pinta(1)}else if(a==='nu')edita(b.dataset.k);else if(a==='ed')edita(ls.k,ls.v)
+ if(a==='nt')activaN();else if(a==='nn'){mem.set('nb',1);pinta(1)}else if(a==='ok')estadoA(id,T.get(id)?.estado==='done'?'todo':'done');else if(a==='ver')abre(id);else if(a==='fo')mira(id);else if(a==='rg'){rango=b.dataset.k;dia='';pinta(1)}else if(a==='ls'){ls={k:b.dataset.k,v:b.dataset.v};scrollTo(0,0);pinta(1)}else if(a==='at'){ls=null;pinta(1)}else if(a==='nu')edita(b.dataset.k);else if(a==='ed')edita(ls.k,ls.v)
  else if(a==='mv')estadoA(id,b.dataset.e);else if(a==='dia'){dia=dia===b.dataset.d?'':b.dataset.d;rango='';pinta()}else if(a==='proy'){proy=b.dataset.p;pinta()}
  else if(a==='col')$$('.col')[b.dataset.i].scrollIntoView({behavior:calma.matches?'auto':'smooth',inline:'start',block:'nearest'});
  else if(a==='ej'){$('#txt').value=b.textContent;crece();$('#txt').focus()}};
@@ -199,9 +201,8 @@ const act=()=>T.get(abierta);
 function llena(){const t=act();if(!t)return;$('#fT').value=t.titulo;$('#fD').value=t.fecha;$('#fH').value=t.hora;$('#fN').value=t.notas;$('#fR').value=t.repetir;$('#fE').value=t.estado;$('#fY').value=t.proyecto;$('#fG').value=t.etiquetas.join(', ');$('#fI').checked=t.importante;$('#fP').value='';
  $('#lp').replaceChildren(...[...new Set([...T.values()].map(x=>x.proyecto).filter(Boolean).concat(org.proyectos))].map(p=>{const o=document.createElement('option');o.value=p;return o}));$('#fQ').innerHTML='<option value="">Nadie</option>'+org.personas.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')+'<option value="+">Agregar persona…</option>';$('#fQ').value=t.persona;pintaFo();pintaEn();pintaP();pintaAv()}
 function pintaP(){$('#pasos').innerHTML=act().pasos.map((p,i)=>`<div class="pp"><label><input type="checkbox" data-i="${i}" ${p.hecho?'checked':''}><span>${esc(p.texto)}</span></label><button data-i="${i}" aria-label="Quitar paso">✕</button></div>`).join('')}
-function pintaAv(){const t=act();if(!t)return;$('#av').innerHTML=!t.hora||!t.fecha?'<p style="margin:0">Ponle fecha y hora si quieres que te avise.</p>':`<p>${t.evento?'<b>Con aviso en Google Calendar.</b> '+(t.evento==='?'?'Si cambias la hora, cámbiala también en tu calendario.':'Se quita solo cuando terminas o borras la tarea.'):'Para que suene aunque la app esté cerrada, guárdala en tu Calendario. Funciona sin internet. Si cambias la hora, vuelve a guardarla.'}</p><select class="in" id="fA" aria-label="Cuándo avisar">${ANTES.map(([n,s])=>`<option value="${n}" ${n===t.antes?'selected':''}>${s}</option>`).join('')}</select><div class="wrap">${mcp?(t.evento?(t.evento==='?'?'':'<button class="bt" data-w="q">Quitar aviso</button>'):'<button class="pri" data-w="g">Avisar con Google Calendar</button>'):''}${dl?'<button class="pri" data-w="i">Avisar con el Calendario</button>':''}</div>${mcp||dl?'':'<p style="margin:10px 0 0">Desde aquí no puedo llegar a tu calendario. Abre la app dentro de Claude.</p>'}`}
-$('#av').onclick=e=>{const w=e.target.dataset.w,t=act();if(!w||!t)return;if(w==='g')avisa(abierta);else if(w==='i')ics([[abierta,t]]);else{quitaEv(t);cambia(abierta,{evento:''});pintaAv()}};
-$('#av').onchange=e=>{cambia(abierta,{antes:+e.target.value});const t=act();if(t.evento&&t.evento!=='?')avisa(abierta)};
+$('#av').onclick=e=>{const w=e.target.dataset.w,t=act();if(!w||!t)return;if(w==='n')activaN();else if(w==='g')avisa(abierta);else if(w==='i')ics([[abierta,t]]);else{quitaEv(t);cambia(abierta,{evento:''});pintaAv()}};
+$('#av').onchange=e=>{cambia(abierta,{antes:+e.target.value});pintaAv();const t=act();if(t.evento&&t.evento!=='?')avisa(abierta)};
 const campo=(s,f)=>$(s).onchange=()=>{if(act())f($(s).value)};
 campo('#fT',v=>{if(v.trim())cambia(abierta,{titulo:v.trim()});else $('#fT').value=act().titulo});
 campo('#fN',v=>cambia(abierta,{notas:v}));campo('#fY',v=>cambia(abierta,{proyecto:v.trim()}));
@@ -228,8 +229,7 @@ $('#bL').onclick=e=>{const l=[...T].filter(([,t])=>t.estado==='done');if(!l.leng
 $('#aK').onchange=e=>{const v=e.target.value.trim();timbre.clave(v);timbre.modelo='';sample=v?timbreIA:null;ponFotos();aviso(v?'Clave guardada en este dispositivo.':'Clave borrada.')};
 $('#bC').onclick=()=>$('#iC').click();
 /* fotos: se guardan en el teléfono, no en internet */
-let bd=null;const fC=new Map();
-const caja=async(m,f)=>{bd=bd||new Promise((si,no)=>{const r=indexedDB.open('timbre',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos');r.onsuccess=()=>si(r.result);r.onerror=()=>{bd=null;no(r.error)}});const d=await bd;return new Promise((si,no)=>{const x=d.transaction('fotos',m),q=f(x.objectStore('fotos'));x.oncomplete=()=>si(q?.result);x.onerror=x.onabort=()=>no(x.error)})};
+const fC=new Map(),caja=(m,f)=>Avisos.caja('fotos',m,f);
 const chica=f=>new Promise((si,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onload=()=>{const e=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*e);c.height=Math.round(i.height*e);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?si(b):no(),'image/jpeg',.82)};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u});
 const mete=async(id,b)=>{await caja('readwrite',s=>s.put(b.buf,id));fC.set(id,{b:b.b,u:URL.createObjectURL(b.b)})};
 async function guardaF(l){const r=[];for(const f of l){const b=await chica(f),id=nid();await mete(id,{b,buf:await b.arrayBuffer()});r.push(id)}return r}
@@ -306,6 +306,26 @@ $('#iC').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  const ya=new Set([...T.values()].map(t=>t.titulo+t.creada)),n=l.map(norm).filter(t=>!ya.has(t.titulo+t.creada)).map(t=>[nid(),{...t,evento:''}]);n.forEach(([id,t])=>T.set(id,t));local();pinta(1);
  aviso((n.length?(n.length>1?n.length+' tareas agregadas.':'1 tarea agregada.'):'Ya tenías todas esas tareas.')+(mal?' No pude traer '+mal+' fotos.':''),n.length?[['Deshacer',()=>n.forEach(([id])=>pon(id,null))]]:[])};
 
+/* notificaciones */
+const av={on:false,falla:false,resumen:true,puede:'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window};
+let tE=0;function espejo(){clearTimeout(tE);tE=setTimeout(espeja,500)}
+async function espeja(){clearTimeout(tE);tE=0;const L=[...T].filter(([,t])=>t.estado!=='done'&&t.fecha).map(([id,t])=>({id,t:t.titulo,f:t.fecha,h:t.hora,r:t.repetir,a:t.antes}));try{await Avisos.pone('lista',L);if(av.on)await Avisos.programa();av.falla=false}catch{av.falla=true}pintaN()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tE)espeja();else if(!document.hidden&&av.falla)espejo()});addEventListener('online',espejo);
+setInterval(()=>{if(av.falla&&navigator.onLine)espejo()},120000);
+async function activaN(){if(!av.puede){aviso('Abre Timbre desde el icono de tu pantalla de inicio para activar las notificaciones.');return}
+ try{const p=await Avisos.activa();if(p!=='granted'){aviso(p==='denied'?'Están bloqueadas. Actívalas en Ajustes del iPhone, Notificaciones, Timbre.':'Sin tu permiso no puedo avisarte.');return}av.on=true;av.falla=false;await espeja();aviso('Notificaciones activadas.',[['Probar',pruebaN]])}
+ catch{const c=await Avisos.lee('cfg').catch(()=>null);av.on=!!c?.on;av.falla=true;aviso(navigator.onLine?'No pude activarlas. Inténtalo de nuevo en un momento.':'Necesitas internet para activarlas.')}pintaN();if(act())pintaAv();pinta()}
+async function pruebaN(){try{await Avisos.prueba();aviso('Bloquea tu iPhone. Llega en unos 20 segundos.')}catch{aviso('No pude enviar la prueba. Revisa tu conexión.')}}
+function pintaN(){const p=av.puede&&Notification.permission;$('#nt').innerHTML='<p><b>Notificaciones</b><br>'+(!av.puede?'Agrega la app a tu pantalla de inicio y ábrela desde el icono para poder activarlas.':av.on?'Activadas. Llegan a tu pantalla de bloqueo aunque la app esté cerrada.'+(av.falla?' Los últimos cambios se programarán cuando haya conexión.':''):p==='denied'?'Están bloqueadas. Actívalas en Ajustes del iPhone, Notificaciones, Timbre.':'Recibe tus recordatorios en la pantalla de bloqueo.')+'</p>'+(av.on?`<label class="sw" style="border:0"><span>Resumen a las 8:00 a.m.<small>Los días que tengas tareas. También mantiene activos los avisos lejanos.</small></span><input type="checkbox" id="nR" ${av.resumen?'checked':''}></label><div class="wrap"><button class="bt" data-n="p">Probar</button><button class="bt" data-n="q">Desactivar</button></div>`:av.puede&&p!=='denied'?'<button class="pri" data-n="a">Activar notificaciones</button>':'')+(av.puede?'<p class="pv">Usa el servicio gratuito ntfy.sh. Solo recibe la hora y un código al azar, no el título de tus tareas.</p>':'')}
+$('#nt').onclick=async e=>{const n=e.target.dataset.n;if(n==='a')activaN();else if(n==='p')pruebaN();else if(n==='q'){av.on=false;await Avisos.apaga().catch(()=>{});pintaN();aviso('Notificaciones desactivadas.')}};
+$('#nt').onchange=async e=>{if(e.target.id!=='nR')return;av.resumen=e.target.checked;const c=await Avisos.lee('cfg');if(c){c.resumen=av.resumen;await Avisos.pone('cfg',c)}espejo()};
+const banda=()=>av.puede&&!av.on&&T.size&&!mem.get('nb',0)&&Notification.permission!=='denied'?'<div class="av nb"><p><b>Recibe tus recordatorios en la pantalla de bloqueo</b></p><div class="wrap"><button class="pri" data-a="nt">Activar</button><button class="bt" data-a="nn">Ahora no</button></div></div>':'';
+const cuandoAv=t=>{const d=new Date(+D(t.fecha,t.hora)-t.antes*6e4);return fDia(iso(d)).toLowerCase()+', '+fHora(hm(d))};
+function pintaAv(){const t=act();if(!t)return;$('#av').innerHTML=!t.hora||!t.fecha?'<p style="margin:0"><b>Recordatorio</b><br>Ponle fecha y hora para que te avise.</p>':`<label for="fA" style="margin:0 0 8px">Recordatorio</label><select class="in" id="fA">${ANTES.map(([n,s])=>`<option value="${n}" ${n===t.antes?'selected':''}>${s}</option>`).join('')}</select><p>${t.antes<0?'Esta tarea no te avisará.':av.on?(+D(t.fecha,t.hora)<Date.now()&&!t.repetir?'Esa hora ya pasó.':'Te llegará '+cuandoAv(t)):'Activa las notificaciones para que te llegue a la pantalla de bloqueo.'}</p><div class="wrap">${av.on||t.antes<0?'':'<button class="pri" data-w="n">Activar notificaciones</button>'}${dl?'<button class="bt" data-w="i">Guardar en el Calendario</button>':''}</div>`}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.abre){$$('dialog[open]').forEach(d=>d.close());abre(e.data.abre)}});
+async function iniciaN(){const q=new URLSearchParams(location.search).get('t');if(q!==null){history.replaceState(null,'','./');abre(q)}
+ try{const c=av.puede?await Avisos.revisa():null;if(c){av.on=!!c.on;av.resumen=c.resumen!==false;if(c.perdido&&!c.on)mem.set('nb',0)}}catch{}pintaN();espejo();pinta()}
+
 /* avisa cuando llega la hora */
 let ult=mem.get('ult',Date.now());
 function reloj(){const a=Date.now();for(const[id,t]of T)if(t.estado!=='done'&&t.fecha&&t.hora){const m=+D(t.fecha,t.hora);if(m>ult&&m<=a){anota('Llegó la hora: '+t.titulo,id,1);if(a-m<9e4){toca();aviso('Ahora: '+t.titulo,[['Hecha',()=>estadoA(id,'done')],['En 1 hora',()=>pospon(id,'1h')]])}}}ult=a;mem.set('ult',a);pinta()}
@@ -322,7 +342,7 @@ const usa=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.res
   ()=>{clearTimeout(lento);col=null;estado='error';pinta()});
  [...pend.keys()].forEach(manda)})();
 async function ponFotos(){}
-reloj();
+reloj();iniciaN();
 usa('sample').then(s=>{sample=s;ponFotos()});
 usa('mcp').then(m=>{mcp=m;if(abierta)pintaAv()});usa('downloads').then(d=>{dl=d;$('#bX').hidden=!d;if(abierta)pintaAv()});
 usa('dictation').then(d=>{if(!d)return;dic=d;const b=$('#bM');b.hidden=false;b.onclick=()=>{if(d.active())d.stop().catch(()=>{});else d.start({language:'es'}).catch(e=>{if(e.code==='unavailable')b.hidden=true;if(e.code!=='stopped')aviso('No pude usar el micrófono. Puedes dictar con tu teclado.')})};

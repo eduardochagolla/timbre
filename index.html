@@ -163,6 +163,7 @@ a.chip{display:inline-flex;align-items:center;color:inherit;text-decoration:none
 #crea .pri{margin-top:20px;width:100%}#hl h2:first-child{margin-top:4px}
 .ay li{margin:0 0 8px}.ay ul{background:none;box-shadow:none;border-radius:0;padding:0 4px 0 22px;list-style:disc;overflow:visible}
 .t:has(.fl)::before{left:16px}
+.av p{overflow-wrap:anywhere}.nb{margin:0 0 22px}.nb p{margin-bottom:12px}#nt{margin-top:4px}.pv{font-size:14px;color:var(--suave);margin:12px 0 0!important}
 </style>
 </head><body>
 <div id="fondo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -214,13 +215,14 @@ a.chip{display:inline-flex;align-items:center;color:inherit;text-decoration:none
 <label for="fG">Etiquetas, separadas por comas</label><input class="in" id="fG" autocapitalize="off">
 <label class="sw" style="margin-top:10px">Importante<input type="checkbox" id="fI"></label>
 <button class="bor" id="bB">Borrar tarea</button></div></dialog>
-<dialog id="aj" aria-label="Ajustes"><div class="dh fila"><b>Ajustes</b><button data-c>Listo</button></div><div class="dc">
+<dialog id="aj" aria-label="Ajustes"><div class="dh fila"><b>Ajustes</b><button data-c>Listo</button></div><div class="dc"><div class="av" id="nt"></div>
 <label class="sw"><span>Leer con IA<small>Necesita internet y una clave de Gemini. Sin ella, la app entiende sola las fechas y horas.</small></span><input type="checkbox" id="aI"></label>
 <input type="checkbox" id="aA" hidden><label for="aK">Clave de Gemini, opcional</label><input class="in" id="aK" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu clave"><p style="color:var(--suave);font-size:15px;margin:8px 4px 4px">Se saca gratis en aistudio.google.com y se guarda solo en este dispositivo. Con ella, tus notas y fotos se envían a Google para leerlas.</p>
 <label class="sw"><span>Sonido del timbre<small>Al crear una tarea y cuando llega su hora con la app abierta.</small></span><input type="checkbox" id="aS"></label>
-<div class="dos"><div><label for="aM">Avisarme</label><select class="in" id="aM"></select></div><div><label for="aF">Fondo</label><select class="in" id="aF"><option value="">Según la hora</option><option value="manana">Mañana</option><option value="dia">Día</option><option value="tarde">Atardecer</option><option value="noche">Noche</option></select></div></div>
+<div class="dos"><div><label for="aM">Recordatorio</label><select class="in" id="aM"></select></div><div><label for="aF">Fondo</label><select class="in" id="aF"><option value="">Según la hora</option><option value="manana">Mañana</option><option value="dia">Día</option><option value="tarde">Atardecer</option><option value="noche">Noche</option></select></div></div>
 <p id="gua" style="color:var(--suave)"></p>
-<div class="wrap"><button class="bt" id="bX" hidden>Descargar copia</button><button class="bt" id="bC">Traer copia</button><input type="file" id="iC" accept=".json,application/json" hidden><button class="bt" id="bL">Borrar las terminadas</button></div><details class="ay"><summary>Cómo se usa</summary><ul><li>Toca + para escribir, dictar, tomar una foto o pegar un correo.</li><li>Escribe "cada lunes a las 7" para que se repita y #algo para etiquetar.</li><li>Desliza una tarea a la derecha para terminarla o a la izquierda para pasarla a mañana.</li><li>Toca una tarea para agregar fotos, pasos, una persona o un aviso en tu Calendario.</li></ul></details></div></dialog>
+<div class="wrap"><button class="bt" id="bX" hidden>Descargar copia</button><button class="bt" id="bC">Traer copia</button><input type="file" id="iC" accept=".json,application/json" hidden><button class="bt" id="bL">Borrar las terminadas</button></div><details class="ay"><summary>Cómo se usa</summary><ul><li>Toca + para escribir, dictar, tomar una foto o pegar un correo.</li><li>Escribe "cada lunes a las 7" para que se repita y #algo para etiquetar.</li><li>Desliza una tarea a la derecha para terminarla o a la izquierda para pasarla a mañana.</li><li>Toca una tarea para agregar fotos, pasos, una persona o un recordatorio.</li></ul></details></div></dialog>
+<script src="avisos.js"></script>
 <script src="ia.js"></script>
 <script src="app.js"></script>
 
