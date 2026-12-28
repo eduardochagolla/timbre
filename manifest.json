@@ -1,0 +1,18 @@
+{
+ "name": "Timbre de tareas",
+ "short_name": "Timbre",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#bfe4ff",
+ "theme_color": "#bfe4ff",
+ "icons": [
+  {
+   "src": "icono.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
