@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra sin internet.
-const V='timbre-1',ARCHIVOS=['./','index.html','app.js','ia.js','manifest.json','icono.png'];
+const V='timbre-2',ARCHIVOS=['./','index.html','app.js','ia.js','manifest.json','icono.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(ARCHIVOS.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('timbre-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

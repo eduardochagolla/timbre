@@ -32,7 +32,6 @@ button:active{transform:scale(.95)}.body:active,.ej:active{transform:none}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{padding-top:8px;padding-bottom:6px}
 #fecha{font-weight:600;font-size:15px;color:var(--suave)}
-#bAj{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--p);box-shadow:var(--filo),var(--sombra)}
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font-size:clamp(34px,9.500vw,42px);line-height:1.06;font-weight:750;letter-spacing:-.022em;margin:0;padding-bottom:16px;text-wrap:balance}
 #bell{width:124px;flex:none;display:block;overflow:visible}
@@ -142,12 +141,34 @@ main{max-width:1000px;width:100%;padding:30px 32px 130px}
 @media(prefers-reduced-transparency:reduce){:root{--p:light-dark(#fff,#1b2236);--p2:light-dark(#fff,#262e45);--b:light-dark(#fff,#1b2236);--hoja:light-dark(#eef2f8,#141a2c)}#toast{background:light-dark(#fff,#262e45)}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 body{margin:0}html{background:var(--f0)}:root{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}img{max-width:100%}[hidden]{display:none!important}
+#bAj,#bH{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--p);box-shadow:var(--filo),var(--sombra);position:relative}
+#pto{position:absolute;top:9px;right:10px;width:10px;height:10px;border-radius:50%;background:light-dark(#d1123a,#ff6b81)}
+.acc{flex-wrap:wrap}#est{flex:1 0 100%;order:-1}#est:empty{display:none}.acc .pri{margin-left:auto}
+.k0{color:light-dark(#0a4bb8,#a9ceff)}.k1{color:light-dark(#a81550,#ffb0cd)}.k2{color:light-dark(#8a4100,#ffc78a)}.k3{color:light-dark(#0b6136,#7fe0a9)}.k4{color:light-dark(#6428c9,#d0bbff)}.k5{color:light-dark(#0a5d73,#86dff2)}.k6{color:light-dark(#a00f2a,#ffb3bd)}.k7{color:light-dark(#414d60,#cbd5e6)}
+.body small [class^=k]{font-weight:600}
+.pt{width:16px;height:16px;border-radius:50%;background:currentColor;flex:none;display:block}
+.fl{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:12px 16px;text-align:left}.fl:active{transform:none}
+.fl b{flex:1;font-weight:600;overflow-wrap:anywhere}.fl span{color:var(--suave);font-size:15px;flex:none;max-width:45%;text-align:right}
+.mk{font-size:16px;font-weight:600;color:var(--link);min-height:44px;padding:0 8px;letter-spacing:0}
+a.chip{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+.th{width:48px;height:48px;border-radius:12px;overflow:hidden;flex:none;margin:8px 0 8px 8px;background:var(--p2)}.th img{width:100%;height:100%;object-fit:cover;display:block}
+.card .th{width:100%;height:120px;margin:10px 0 0}
+#fo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#fo:not(:empty){margin-bottom:10px}#fo button{aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--p2)}#fo img{width:100%;height:100%;object-fit:cover;display:block}
+#ver{height:min(88dvh,820px)}#vT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#vf{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#vf div{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:4px 12px;height:100%}#vf img{max-width:100%;max-height:100%;border-radius:18px;object-fit:contain}
+.pie{padding:10px 18px 18px;flex:none}
+.op{display:flex;align-items:center;gap:16px;width:100%;min-height:62px;text-align:left;padding:10px 6px;border-bottom:.5px solid var(--linea)}.op:last-child{border:0}.op:active{transform:none}
+.op svg{color:var(--link);flex:none;width:28px;height:28px}.op b{display:block;font-weight:600}.op small{color:var(--suave);font-size:15px}
+#cK button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}#cK [aria-pressed=true]{box-shadow:0 0 0 2.5px currentColor}#cK .pt{width:26px;height:26px}#cK{margin-top:14px}
+#crea .pri{margin-top:20px;width:100%}#hl h2:first-child{margin-top:4px}
+.ay li{margin:0 0 8px}.ay ul{background:none;box-shadow:none;border-radius:0;padding:0 4px 0 22px;list-style:disc;overflow:visible}
+.t:has(.fl)::before{left:16px}
 </style>
 </head><body>
 <div id="fondo" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="mini" aria-hidden="true"></div>
 <header class="lado"><div>
-<div class="fila"><span id="fecha"></span><button id="bAj" aria-label="Ajustes"><svg class="g" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+<div class="fila"><span id="fecha"></span><span class="fila"><button id="bH" aria-label="Actividad"><svg class="g" viewBox="0 0 24 24"><path d="M4 17a8 8 0 0 1 16 0zM3 20h18M12 9V6M10 6h4"/></svg><i id="pto" hidden></i></button><button id="bAj" aria-label="Ajustes"><svg class="g" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></div>
 <div class="cab"><h1 id="tit">Hoy</h1>
 <svg id="bell" viewBox="0 0 160 106" aria-hidden="true"><defs><linearGradient id="l" x1=".2" x2=".7" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient><clipPath id="k"><path d="M20 92C20 48 46 26 80 26s60 22 60 66Z"/></clipPath></defs>
 <g class="bot"><path d="M75 13h10v14H75z" fill="#fff" fill-opacity=".45"/><rect x="63" y="3" width="34" height="12" rx="6" fill="#fff" fill-opacity=".8"/></g>
@@ -155,7 +176,7 @@ body{margin:0}html{background:var(--f0)}:root{padding:env(safe-area-inset-top) e
 <rect x="8" y="92" width="144" height="13" rx="6.500" fill="#fff" fill-opacity=".55" stroke="#fff" stroke-opacity=".8"/></svg></div>
 <form id="cap"><textarea id="txt" rows="2" aria-label="Nueva tarea" placeholder="¿Qué tienes que hacer? Escríbelo o díctalo con el micrófono de tu teclado"></textarea>
 <div id="fotos"></div>
-<div class="acc"><button type="button" class="ico" id="bF" aria-label="Agregar foto o captura" hidden><svg class="g" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><input type="file" id="iF" multiple hidden>
+<div class="acc"><button type="button" class="ico" id="bF" aria-label="Tomar foto"><svg class="g" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button><input type="file" id="iT" accept="image/*" capture="environment" hidden><input type="file" id="iF" accept="image/*" multiple hidden><button type="button" class="ico" id="bG" aria-label="Elegir fotos"><svg class="g" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4 3 2.500 3.500-3.500 4.500 4"/></svg></button>
 <button type="button" class="ico" id="bM" aria-label="Dictar" hidden><svg class="g" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <span id="est" role="status"></span><button class="pri" id="go">Crear</button></div></form>
 <input id="q" type="search" aria-label="Buscar tareas" placeholder="Título, nota, proyecto o etiqueta" hidden>
@@ -164,19 +185,32 @@ body{margin:0}html{background:var(--f0)}:root{padding:env(safe-area-inset-top) e
 <button data-t="hoy"><svg class="g" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Hoy</button>
 <button data-t="prox"><svg class="g" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7"/></svg>Próximas</button>
 <button data-t="tab"><svg class="g" viewBox="0 0 24 24"><path d="M4 5h4.500v14H4zM10 5h4.500v9H10zM16 5h4v6h-4z"/></svg>Tablero</button>
-<button data-t="bus"><svg class="g" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>Buscar</button></nav>
+<button data-t="bus"><svg class="g" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.500 6h.010M4.500 12h.010M4.500 18h.010" stroke-width="3"/></svg>Listas</button></nav>
 <button id="bN" aria-label="Nueva tarea"><svg class="g" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <main class="lado" id="v"></main>
 <div id="toast" role="status" hidden></div>
+<dialog id="ver" aria-label="Foto"><div class="dh fila"><b id="vT"></b><button data-c>Listo</button></div><div id="vf" tabindex="0"></div><div class="pie"><button class="bt" id="vQ">Quitar foto</button></div></dialog>
+<dialog id="crea" aria-labelledby="cT"><div class="dh fila"><b id="cT"></b><button data-c>Cancelar</button></div><div class="dc"><label for="cN">Nombre</label><input class="in" id="cN" autocomplete="off"><div class="wrap" id="cK"></div>
+<div id="cP"><label for="cE">Teléfono, para WhatsApp</label><input class="in" id="cE" type="tel" autocomplete="off"><label for="cC">Correo</label><input class="in" id="cC" type="email" autocomplete="off" autocapitalize="off"></div>
+<button class="pri" id="cG">Guardar</button><button class="bor" id="cB">Borrar</button></div></dialog>
+<dialog id="mas" aria-label="Nueva tarea"><div class="dh fila"><b>Nueva tarea</b><button data-c>Cerrar</button></div><div class="dc">
+<button class="op" data-m="esc"><svg class="g" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg><span><b>Escribir</b><small>Entiende fechas como "mañana a las 5"</small></span></button>
+<button class="op" data-m="voz"><svg class="g" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span><b>Dictar</b><small>Habla y se escribe solo</small></span></button>
+<button class="op" data-m="foto"><svg class="g" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><span><b>Tomar foto</b><small>Abre la cámara</small></span></button>
+<button class="op" data-m="gal"><svg class="g" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4 3 2.500 3.500-3.500 4.500 4"/></svg><span><b>Elegir fotos</b><small>De tu galería o capturas de pantalla</small></span></button>
+<button class="op" data-m="peg"><svg class="g" viewBox="0 0 24 24"><path d="M3.500 6h17v12h-17zM4 6.500l8 6 8-6"/></svg><span><b>Pegar un correo o mensaje</b><small>El asunto queda como título y el resto en notas</small></span></button></div></dialog>
+<dialog id="hi" aria-label="Actividad"><div class="dh fila"><b>Actividad</b><button data-c>Listo</button></div><div class="dc" id="hl"></div></dialog>
 <dialog id="ficha" aria-label="Detalle de la tarea"><div class="dh fila"><b>Tarea</b><button data-c>Listo</button></div><div class="dc">
 <textarea class="in" id="fT" rows="2" aria-label="Título" style="font-weight:600;font-size:18px"></textarea>
 <div class="dos"><div><label for="fD">Fecha</label><input class="in" type="date" id="fD"></div><div><label for="fH">Hora</label><input class="in" type="time" id="fH"></div></div>
 <div class="et">Posponer</div><div class="wrap" id="pos"><button class="bt" data-p="1h">1 hora</button><button class="bt" data-p="noche">Esta noche</button><button class="bt" data-p="man">Mañana</button><button class="bt" data-p="lun">El lunes</button><button class="bt" data-p="no">Sin fecha</button></div>
 <div class="av" id="av"></div>
+<div class="et">Fotos</div><div id="fo"></div><div class="wrap"><button class="bt" id="foT">Tomar foto</button><button class="bt" id="foG">Elegir fotos</button></div>
 <div class="et">Pasos</div><div id="pasos"></div><div class="fila" style="margin-top:8px"><input class="in" id="fP" aria-label="Nuevo paso" placeholder="Agregar un paso"><button class="bt" id="bP">Agregar</button></div>
 <label for="fN">Notas</label><textarea class="in" id="fN" rows="3"></textarea>
 <div class="dos"><div><label for="fR">Repetir</label><select class="in" id="fR"><option value="">Nunca</option><option value="diario">Cada día</option><option value="semanal">Cada semana</option><option value="mensual">Cada mes</option><option value="anual">Cada año</option></select></div><div><label for="fE">Estado</label><select class="in" id="fE"><option value="todo">Por hacer</option><option value="doing">En curso</option><option value="done">Hecha</option></select></div></div>
 <label for="fY">Proyecto</label><input class="in" id="fY" list="lp" autocomplete="off"><datalist id="lp"></datalist>
+<label for="fQ">Persona</label><select class="in" id="fQ"></select><div class="wrap" style="margin-top:10px"><button class="bt" id="enW" hidden></button><button class="bt" id="enC">Compartir tarea</button></div>
 <label for="fG">Etiquetas, separadas por comas</label><input class="in" id="fG" autocapitalize="off">
 <label class="sw" style="margin-top:10px">Importante<input type="checkbox" id="fI"></label>
 <button class="bor" id="bB">Borrar tarea</button></div></dialog>
@@ -186,7 +220,7 @@ body{margin:0}html{background:var(--f0)}:root{padding:env(safe-area-inset-top) e
 <label class="sw"><span>Sonido del timbre<small>Al crear una tarea y cuando llega su hora con la app abierta.</small></span><input type="checkbox" id="aS"></label>
 <div class="dos"><div><label for="aM">Avisarme</label><select class="in" id="aM"></select></div><div><label for="aF">Fondo</label><select class="in" id="aF"><option value="">Según la hora</option><option value="manana">Mañana</option><option value="dia">Día</option><option value="tarde">Atardecer</option><option value="noche">Noche</option></select></div></div>
 <p id="gua" style="color:var(--suave)"></p>
-<div class="wrap"><button class="bt" id="bX" hidden>Descargar copia</button><button class="bt" id="bC">Traer copia</button><input type="file" id="iC" accept=".json,application/json" hidden><button class="bt" id="bL">Borrar las terminadas</button></div></div></dialog>
+<div class="wrap"><button class="bt" id="bX" hidden>Descargar copia</button><button class="bt" id="bC">Traer copia</button><input type="file" id="iC" accept=".json,application/json" hidden><button class="bt" id="bL">Borrar las terminadas</button></div><details class="ay"><summary>Cómo se usa</summary><ul><li>Toca + para escribir, dictar, tomar una foto o pegar un correo.</li><li>Escribe "cada lunes a las 7" para que se repita y #algo para etiquetar.</li><li>Desliza una tarea a la derecha para terminarla o a la izquierda para pasarla a mañana.</li><li>Toca una tarea para agregar fotos, pasos, una persona o un aviso en tu Calendario.</li></ul></details></div></dialog>
 <script src="ia.js"></script>
 <script src="app.js"></script>
 

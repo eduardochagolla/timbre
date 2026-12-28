@@ -22,7 +22,14 @@ window.timbre={
  const downloads={async save({filename,data}){const tipo=filename.endsWith('.ics')?'text/calendar':'application/json',f=new File([data],filename,{type:tipo});
   if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});return{status:'saved'}}catch(e){if(e.name==='AbortError')throw{code:'declined'}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return{status:'saved'}}};
- window.claude={use:async n=>({sample:timbre.clave()?sample:null,downloads})[n]||null};
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,est='idle';const oE=[],oP=[],oF=[],pasa=(s,reason)=>{est=s;oE.forEach(f=>f({state:s,reason}))};
+ const dictation=SR?{active:()=>est!=='idle',start:()=>new Promise((si,no)=>{const r=rec=new SR;let falla='';r.lang='es-MX';r.continuous=true;r.interimResults=true;
+  r.onstart=()=>{pasa('listening');si()};
+  r.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(!t)continue;if(e.results[i].isFinal)oF.forEach(f=>f({text:' '+t}));else p+=' '+t}oP.forEach(f=>f({text:p.trim()}))};
+  r.onerror=e=>{falla={'not-allowed':'not_granted','service-not-allowed':'unavailable','language-not-supported':'unavailable'}[e.error]||'upstream_error';no({code:falla})};
+  r.onend=()=>{pasa('idle');no({code:'stopped'})};
+  pasa('starting');try{r.start()}catch{pasa('idle');no({code:'unavailable'})}}),stop:async()=>rec?.stop(),onState:f=>oE.push(f),onPartial:f=>oP.push(f),onFinal:f=>oF.push(f)}:null;
+ window.claude={use:async n=>({sample:timbre.clave()?sample:null,downloads,dictation})[n]||null};
  window.timbreIA=sample}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 navigator.storage?.persist?.().catch(()=>{});
